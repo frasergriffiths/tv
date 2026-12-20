@@ -1,0 +1,367 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  ArrowLeft,
+  ChevronDown,
+  ChevronUp,
+  CircleAlert,
+  FastForward,
+  Home,
+  Info,
+  Menu,
+  Pencil,
+  Play,
+  Power,
+  Rewind,
+  Square,
+  Volume1,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
+import { api } from "../lib/api";
+import { address, kindLabel } from "../lib/device";
+import { useRemote } from "../lib/useRemote";
+import { Dialpad } from "./Dialpad";
+import { Pad } from "./Pad";
+import type { App, Device, Key } from "@tv/core";
+
+interface RemoteViewProps {
+  device: Device;
+}
+
+const SHORTCUTS: Record<string, Key> = {
+  ArrowUp: "up",
+  ArrowDown: "down",
+  ArrowLeft: "left",
+  ArrowRight: "right",
+  Enter: "select",
+  Backspace: "back",
+  Escape: "back",
+  h: "home",
+  "+": "volume_up",
+  "=": "volume_up",
+  "-": "volume_down",
+  m: "mute",
+};
+
+const ORDER: Key[] = ["channel_down", "menu", "info", "channel_up"];
+
+type AppsState =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "ready"; apps: App[] }
+  | { status: "error"; message: string };
+
+export function RemoteView({ device }: RemoteViewProps) {
+  const supported = useMemo(() => new Set<Key>(device.keys), [device.keys]);
+  const { status, sendKey, sendText, launch } = useRemote(device.id);
+  const [draft, setDraft] = useState("");
+  const [apps, setApps] = useState<AppsState>({ status: "idle" });
+  const [renaming, setRenaming] = useState(false);
+  const [nameDraft, setNameDraft] = useState(device.name);
+  const fieldRef = useRef<HTMLInputElement>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const escaped = useRef(false);
+
+  const commitName = async () => {
+    if (escaped.current) {
+      escaped.current = false;
+      setRenaming(false);
+      return;
+    }
+    const next = nameDraft.trim();
+    setRenaming(false);
+    if (next === device.name) return;
+    try {
+      await api.rename(device.id, next);
+    } catch {
+      setNameDraft(device.name);
+    }
+  };
+
+  const has = (key: Key) => supported.has(key);
+  const publishesApps = device.capabilities.includes("apps");
+  const canType = device.capabilities.includes("text");
+
+  useEffect(() => {
+    if (!publishesApps) return;
+    let alive = true;
+    setApps({ status: "loading" });
+    api
+      .apps(device.id)
+      .then((list) => {
+        if (alive) setApps({ status: "ready", apps: list });
+      })
+      .catch((problem: unknown) => {
+        if (alive) {
+          setApps({
+            status: "error",
+            message: problem instanceof Error ? problem.message : "The app list did not load.",
+          });
+        }
+      });
+    return () => {
+      alive = false;
+    };
+  }, [device.id, publishesApps]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+      const key = SHORTCUTS[event.key];
+      if (!key || !supported.has(key)) return;
+      event.preventDefault();
+      sendKey(key);
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [sendKey, supported]);
+
+  const system = [
+    { key: "power" as Key, label: "Power", Icon: Power },
+    { key: "home" as Key, label: "Home", Icon: Home },
+    { key: "back" as Key, label: "Back", Icon: ArrowLeft },
+  ].filter((entry) => has(entry.key));
+
+  const transport = [
+    { key: "rewind" as Key, label: "Rewind", Icon: Rewind },
+    { key: "play_pause" as Key, label: "Play or pause", Icon: Play },
+    { key: "fast_forward" as Key, label: "Fast forward", Icon: FastForward },
+    { key: "stop" as Key, label: "Stop", Icon: Square },
+  ].filter((entry) => has(entry.key));
+
+  const volume = [
+    { key: "volume_down" as Key, label: "Quieter", Icon: Volume1 },
+    { key: "mute" as Key, label: "Mute", Icon: VolumeX },
+    { key: "volume_up" as Key, label: "Louder", Icon: Volume2 },
+  ].filter((entry) => has(entry.key));
+
+  const channelRow = [
+    { key: "channel_down" as Key, label: "Channel −", Icon: ChevronDown },
+    { key: "menu" as Key, label: "Menu", Icon: Menu },
+    { key: "info" as Key, label: "Info", Icon: Info },
+    { key: "channel_up" as Key, label: "Channel +", Icon: ChevronUp },
+  ]
+    .filter((entry) => has(entry.key))
+    .sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key));
+
+  const digital = Array.from({ length: 10 }, (_, digit) => has(`digit${digit}` as Key)).some(Boolean);
+  const sideIsEmpty = !publishesApps && !canType;
+
+  return (
+    <section aria-labelledby="remote-title" className="screen-page" data-solo={sideIsEmpty}>
+      <div className="remote-head">
+        <div className="screen-head">
+          {renaming ? (
+            <input
+              className="screen-name-input"
+              ref={nameRef}
+              value={nameDraft}
+              onChange={(event) => setNameDraft(event.target.value)}
+              onBlur={() => void commitName()}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") event.currentTarget.blur();
+                if (event.key === "Escape") {
+                  escaped.current = true;
+                  event.currentTarget.blur();
+                }
+              }}
+              aria-label="Screen name"
+              maxLength={48}
+              autoComplete="off"
+              spellCheck={false}
+            />
+          ) : (
+            <div className="screen-name-row">
+              <h1 className="remote-name" id="remote-title">
+                {device.name}
+              </h1>
+              <button
+                type="button"
+                className="name-edit"
+                aria-label="Rename this screen"
+                title="Rename this screen"
+                onClick={() => {
+                  setNameDraft(device.name);
+                  setRenaming(true);
+                  window.setTimeout(() => {
+                    nameRef.current?.focus();
+                    nameRef.current?.select();
+                  }, 0);
+                }}
+              >
+                <Pencil aria-hidden="true" strokeWidth={2} />
+              </button>
+            </div>
+          )}
+          <p className="remote-meta">
+            {kindLabel(device)} at <span className="mono">{address(device)}</span>
+          </p>
+        </div>
+      </div>
+
+      <hr className="section-rule" />
+
+      {device.pairing ? (
+        <div className="notice" role="status">
+          <p className="notice-title">Allow the remote on the screen</p>
+          <p className="notice-body">
+            {device.name} is waiting for you to accept a prompt on screen. Press a key once you have allowed it.
+          </p>
+        </div>
+      ) : null}
+
+      {device.power === "standby" ? (
+        <div className="notice" role="status">
+          <p className="notice-title">In standby</p>
+          <p className="notice-body">Press Power and give it a few seconds. Keys may not arrive until it wakes.</p>
+        </div>
+      ) : null}
+
+      <div className="remote-layout" data-solo={sideIsEmpty}>
+        <div className="remote">
+          {system.length > 0 ? (
+            <div className={`remote-grid span-${12 / system.length}`}>
+              {system.map(({ key, label, Icon }) => (
+                <button type="button" key={key} className="btn" onClick={() => sendKey(key)}>
+                  <Icon aria-hidden="true" size={16} strokeWidth={2} />
+                  {label}
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          <div className="remote-sides">
+            <div className="pad-wrap">
+              <Pad supported={supported} onKey={sendKey} />
+            </div>
+            {digital ? <Dialpad supported={supported} onKey={sendKey} /> : null}
+          </div>
+
+          {transport.length > 0 ? (
+            <div className="transport" role="group" aria-label="Playback">
+              {transport.map(({ key, label, Icon }) => (
+                <button
+                  type="button"
+                  key={key}
+                  className="btn-icon"
+                  aria-label={label}
+                  title={label}
+                  onClick={() => sendKey(key)}
+                >
+                  {key === "stop" ? (
+                    <Square aria-hidden="true" size={18} fill="currentColor" strokeWidth={0} />
+                  ) : (
+                    <Icon aria-hidden="true" strokeWidth={2} />
+                  )}
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          {volume.length > 0 ? (
+            <div className={`remote-grid span-${12 / volume.length}`} role="group" aria-label="Volume">
+              {volume.map(({ key, label, Icon }) => (
+                <button type="button" key={key} className="btn" onClick={() => sendKey(key)}>
+                  <Icon aria-hidden="true" size={16} strokeWidth={2} />
+                  {label}
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          {channelRow.length > 0 ? (
+            <div className={`remote-grid span-${12 / channelRow.length}`} role="group" aria-label="Channel">
+              {channelRow.map(({ key, label, Icon }) => (
+                <button type="button" key={key} className="btn" onClick={() => sendKey(key)}>
+                  <Icon aria-hidden="true" size={16} strokeWidth={2} />
+                  {label}
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
+
+        {sideIsEmpty ? null : (
+          <div className="remote-side">
+            {publishesApps ? (
+              <section aria-labelledby="apps-title" className="apps-panel">
+                <h2 className="apps-title" id="apps-title">
+                  Apps
+                </h2>
+                {apps.status === "loading" ? (
+                  <p className="helper">
+                    <span className="spinner" aria-hidden="true" /> Asking the screen for its apps.
+                  </p>
+                ) : null}
+                {apps.status === "error" ? <p className="status-card">{apps.message}</p> : null}
+                {apps.status === "ready" && apps.apps.length === 0 ? (
+                  <p className="helper">This screen does not publish a list of apps.</p>
+                ) : null}
+                {apps.status === "ready" && apps.apps.length > 0 ? (
+                  <ul className="app-grid">
+                    {apps.apps.map((app) => (
+                      <li key={app.id}>
+                        <button
+                          type="button"
+                          className="app-tile"
+                          onClick={() => void launch(app.id, app.name)}
+                        >
+                          {app.name}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </section>
+            ) : null}
+
+            {canType ? (
+              <form
+                className="field"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  if (!draft.trim()) return;
+                  void sendText(draft);
+                  setDraft("");
+                  fieldRef.current?.focus();
+                }}
+              >
+                <label className="field-label" htmlFor="remote-text">
+                  Type on the screen
+                </label>
+                <div className="field-row">
+                  <input
+                    id="remote-text"
+                    ref={fieldRef}
+                    type="text"
+                    value={draft}
+                    onChange={(event) => setDraft(event.target.value)}
+                    placeholder="Search, a channel, a name"
+                    autoComplete="off"
+                    enterKeyHint="send"
+                  />
+                  <button type="submit" className="btn btn-primary">
+                    Send
+                  </button>
+                </div>
+              </form>
+            ) : null}
+          </div>
+        )}
+      </div>
+
+      <p className="status-line" data-tone={status.tone} role="status">
+        {status.tone === "busy" ? <span className="spinner" aria-hidden="true" /> : null}
+        {status.tone === "error" ? <CircleAlert aria-hidden="true" strokeWidth={2} /> : null}
+        {status.tone === "error" || status.tone === "busy" ? <span>{status.message}</span> : null}
+      </p>
+      <p className="sr-only" aria-live="polite">
+        {status.announcement}
+      </p>
+    </section>
+  );
+}

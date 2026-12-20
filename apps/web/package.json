@@ -1,0 +1,13 @@
+{
+  "name": "@tv/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --bun vite",
+    "build": "bun --bun vite build"
+  },
+  "dependencies": {
+    "@tv/core": "workspace:*"
+  }
+}
