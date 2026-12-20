@@ -95,6 +95,7 @@ export class SonyDriver implements Driver {
   private readonly pin?: string;
   private readonly store?: DriverHints["store"];
   private codes?: Map<string, string>;
+  private icons = new Map<string, string>();
   private mac?: string;
   private rpcId = 1;
 
@@ -209,9 +210,30 @@ export class SonyDriver implements Driver {
   }
 
   async listApps(): Promise<App[]> {
-    const result = (await this.rpc("appControl", "getApplicationList", [])) as [{ title: string; uri: string }[]];
+    const result = (await this.rpc("appControl", "getApplicationList", [])) as [
+      { title: string; uri: string; icon?: string }[],
+    ];
     const list = Array.isArray(result?.[0]) ? result[0] : [];
+    this.icons.clear();
+    for (const entry of list) {
+      if (entry.uri && entry.icon) this.icons.set(entry.uri, entry.icon);
+    }
     return list.map((entry) => ({ id: entry.uri, name: entry.title })).filter((entry) => entry.id && entry.name);
+  }
+
+  async appIcon(appId: string): Promise<{ data: Uint8Array; type: string } | undefined> {
+    const url = this.icons.get(appId);
+    if (!url) return undefined;
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(2500) });
+      if (!response.ok) return undefined;
+      return {
+        data: new Uint8Array(await response.arrayBuffer()),
+        type: response.headers.get("content-type") ?? "image/png",
+      };
+    } catch {
+      return undefined;
+    }
   }
 
   async launchApp(appId: string): Promise<void> {

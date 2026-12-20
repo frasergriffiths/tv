@@ -364,6 +364,11 @@ export class DeviceRegistry {
     return entry.driver.listApps();
   }
 
+  async appIcon(id: string, appId: string): Promise<{ data: Uint8Array; type: string } | undefined> {
+    const entry = this.get(id);
+    return entry.driver?.appIcon ? entry.driver.appIcon(appId) : undefined;
+  }
+
   async launch(id: string, appId: string): Promise<void> {
     const entry = this.get(id);
     if (!entry.driver?.launchApp) throw new DeviceError("That screen does not launch apps from here.", "unsupported");

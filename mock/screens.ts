@@ -61,6 +61,17 @@ function appList(screen: Screen): string {
   return `<?xml version="1.0"?><apps>${apps}</apps>`;
 }
 
+function icon(appId: string): Response {
+  const name = SCREENS.flatMap((screen) => screen.apps).find(([id]) => id === appId)?.[1] ?? "?";
+  const letter = name.slice(0, 1).toUpperCase();
+  const hue = [...appId].reduce((total, character) => total + character.charCodeAt(0), 0) % 360;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<rect width="64" height="64" rx="14" fill="hsl(${hue} 45% 26%)"/>
+<text x="32" y="43" font-family="Helvetica, Arial, sans-serif" font-size="32" font-weight="600"
+ fill="#ffffff" text-anchor="middle">${letter}</text></svg>`;
+  return new Response(svg, { headers: { "Content-Type": "image/svg+xml" } });
+}
+
 for (const screen of SCREENS) {
   Bun.serve({
     port: screen.port,
@@ -69,6 +80,7 @@ for (const screen of SCREENS) {
       const path = new URL(request.url).pathname;
       if (path === "/query/device-info") return new Response(deviceInfo(screen), { headers: { "Content-Type": "text/xml" } });
       if (path === "/query/apps") return new Response(appList(screen), { headers: { "Content-Type": "text/xml" } });
+      if (path.startsWith("/query/icon/")) return icon(path.split("/")[3] ?? "");
       if (path.startsWith("/keypress/") || path.startsWith("/launch/")) {
         console.log(`${screen.name}: ${path.split("/")[1]} ${decodeURIComponent(path.split("/")[2] ?? "")}`);
         return new Response("OK");

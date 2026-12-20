@@ -61,6 +61,8 @@ export const api = {
   apps: (id: string) =>
     call<{ apps: App[] }>(`/api/devices/${encodeURIComponent(id)}/apps`).then((result) => result.apps),
   launch: (id: string, appId: string) => post(`/api/devices/${encodeURIComponent(id)}/launch`, { appId }),
+  iconUrl: (id: string, appId: string) =>
+    `/api/devices/${encodeURIComponent(id)}/icons/${encodeURIComponent(appId)}`,
 };
 
 export type BridgeEvent = { type: "devices"; devices: Device[]; scanned: boolean };

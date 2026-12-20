@@ -29,9 +29,10 @@ browser ──▶ bridge ──▶ screen
 ![The remote](docs/remote.png)
 
 A direction pad, transport, volume and channel, and a number pad, on one grid.
-Screens that publish their apps get an app picker beside the remote, and screens
-that accept typed text get a text field. Buttons are drawn from what the screen
-itself reports, so nothing appears that the screen cannot answer.
+Screens that publish their apps get an app picker beside the remote, with each
+app's own logo served from the screen. Screens that accept typed text get a
+quiet line that opens a field when you need it. Buttons are drawn from what the
+screen itself reports, so nothing appears that the screen cannot answer.
 
 The arrow keys, Enter and Backspace drive the pad when the page has focus.
 

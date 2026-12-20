@@ -91,6 +91,21 @@ export class RokuDriver implements Driver {
       .filter((app) => app.id !== "" && app.name !== "");
   }
 
+  async appIcon(appId: string): Promise<{ data: Uint8Array; type: string } | undefined> {
+    try {
+      const response = await fetch(`${this.base}/query/icon/${encodeURIComponent(appId)}`, {
+        signal: AbortSignal.timeout(2500),
+      });
+      if (!response.ok) return undefined;
+      return {
+        data: new Uint8Array(await response.arrayBuffer()),
+        type: response.headers.get("content-type") ?? "image/png",
+      };
+    } catch {
+      return undefined;
+    }
+  }
+
   async launchApp(appId: string): Promise<void> {
     await request(`${this.base}/launch/${encodeURIComponent(appId)}`, {
       method: "POST",

@@ -67,6 +67,15 @@ export function createRouter(registry: DeviceRegistry) {
         return json({ device: await registry.addHost(body.host) });
       }
 
+      const icon = /^\/api\/devices\/([^/]+)\/icons\/(.+)$/.exec(path);
+      if (icon) {
+        const drawn = await registry.appIcon(decodeURIComponent(icon[1]!), decodeURIComponent(icon[2]!));
+        if (!drawn) return new Response(null, { status: 404 });
+        return new Response(new Blob([drawn.data as BlobPart]), {
+          headers: { "Content-Type": drawn.type, "Cache-Control": "public, max-age=86400" },
+        });
+      }
+
       const match = /^\/api\/devices\/([^/]+)\/([a-z]+)$/.exec(path);
       if (!match) {
         if (path.startsWith("/api/")) return json({ error: `No route for ${method} ${path}` }, 404);

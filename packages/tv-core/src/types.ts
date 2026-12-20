@@ -91,6 +91,7 @@ export interface Driver {
   sendText?(text: string): Promise<void>;
   listApps?(): Promise<App[]>;
   launchApp?(appId: string): Promise<void>;
+  appIcon?(appId: string): Promise<{ data: Uint8Array; type: string } | undefined>;
   setVolume?(level: number): Promise<void>;
   setMuted?(muted: boolean): Promise<void>;
   setPower?(on: boolean): Promise<void>;

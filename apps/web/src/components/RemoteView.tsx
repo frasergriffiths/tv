@@ -55,6 +55,7 @@ export function RemoteView({ device }: RemoteViewProps) {
   const supported = useMemo(() => new Set<Key>(device.keys), [device.keys]);
   const { status, sendKey, sendText, launch } = useRemote(device.id);
   const [draft, setDraft] = useState("");
+  const [typing, setTyping] = useState(false);
   const [apps, setApps] = useState<AppsState>({ status: "idle" });
   const [renaming, setRenaming] = useState(false);
   const [nameDraft, setNameDraft] = useState(device.name);
@@ -310,7 +311,16 @@ export function RemoteView({ device }: RemoteViewProps) {
                           className="app-tile"
                           onClick={() => void launch(app.id, app.name)}
                         >
-                          {app.name}
+                          <img
+                            className="app-tile-icon"
+                            src={api.iconUrl(device.id, app.id)}
+                            alt=""
+                            loading="lazy"
+                            onError={(event) => {
+                              event.currentTarget.remove();
+                            }}
+                          />
+                          <span className="app-tile-name">{app.name}</span>
                         </button>
                       </li>
                     ))}
@@ -320,35 +330,40 @@ export function RemoteView({ device }: RemoteViewProps) {
             ) : null}
 
             {canType ? (
-              <form
-                className="field"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  if (!draft.trim()) return;
-                  void sendText(draft);
-                  setDraft("");
-                  fieldRef.current?.focus();
-                }}
-              >
-                <label className="field-label" htmlFor="remote-text">
-                  Type on the screen
-                </label>
-                <div className="field-row">
+              typing ? (
+                <form
+                  className="type-field"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    if (!draft.trim()) return;
+                    void sendText(draft);
+                    setDraft("");
+                    setTyping(false);
+                  }}
+                >
                   <input
-                    id="remote-text"
                     ref={fieldRef}
                     type="text"
                     value={draft}
                     onChange={(event) => setDraft(event.target.value)}
-                    placeholder="Search, a channel, a name"
+                    onBlur={() => {
+                      if (!draft.trim()) setTyping(false);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Escape") setTyping(false);
+                    }}
+                    aria-label="Text to send to the screen"
+                    placeholder="Type on the screen"
                     autoComplete="off"
+                    autoFocus
                     enterKeyHint="send"
                   />
-                  <button type="submit" className="btn btn-primary">
-                    Send
-                  </button>
-                </div>
-              </form>
+                </form>
+              ) : (
+                <button type="button" className="text-link" onClick={() => setTyping(true)}>
+                  Type on the screen
+                </button>
+              )
             ) : null}
           </div>
         )}
