@@ -112,6 +112,10 @@ Starts two fake screens on `127.0.0.1:8060` and `127.0.0.1:8061`, so you can
 work without a television on the desk. Add them by address. Pair it with
 `TV_DISCOVERY=off` to keep your own screens out of the list.
 
+The brand artwork the mock serves lives in `mock/logos` and comes from
+[Simple Icons](https://simpleicons.org) (CC0) and Wikimedia Commons. It is
+fixture data for the demo screens only; each trademark belongs to its owner.
+
 ```
 packages/tv-core     the domain
   net/               http, udp, dns, xml, wol, websocket

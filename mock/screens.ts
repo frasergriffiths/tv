@@ -11,7 +11,7 @@ interface Screen {
   port: number;
   name: string;
   model: string;
-  apps: [string, string][];
+  apps: [id: string, name: string, logo: string][];
 }
 
 const SCREENS: Screen[] = [
@@ -20,14 +20,13 @@ const SCREENS: Screen[] = [
     name: "Living Room",
     model: "TCL Roku TV",
     apps: [
-      ["12", "Netflix"],
-      ["13", "Prime Video"],
-      ["199646", "YouTube"],
-      ["2285", "Disney+"],
-      ["551012", "Apple TV"],
-      ["8378", "BBC iPlayer"],
-      ["41468", "Spotify"],
-      ["69307", "Plex"],
+      ["12", "Netflix", "netflix"],
+      ["199646", "YouTube", "youtube"],
+      ["2285", "Disney+", "disneyplus"],
+      ["551012", "Apple TV", "appletv"],
+      ["41468", "Spotify", "spotify"],
+      ["69307", "Plex", "plex"],
+      ["198805", "ITVX", "itvx"],
     ],
   },
   {
@@ -35,10 +34,10 @@ const SCREENS: Screen[] = [
     name: "Kitchen",
     model: "Roku Streaming Stick",
     apps: [
-      ["12", "Netflix"],
-      ["199646", "YouTube"],
-      ["8378", "BBC iPlayer"],
-      ["198805", "ITVX"],
+      ["12", "Netflix", "netflix"],
+      ["199646", "YouTube", "youtube"],
+      ["198805", "ITVX", "itvx"],
+      ["41468", "Spotify", "spotify"],
     ],
   },
 ];
@@ -61,15 +60,15 @@ function appList(screen: Screen): string {
   return `<?xml version="1.0"?><apps>${apps}</apps>`;
 }
 
-function icon(appId: string): Response {
-  const name = SCREENS.flatMap((screen) => screen.apps).find(([id]) => id === appId)?.[1] ?? "?";
-  const letter = name.slice(0, 1).toUpperCase();
-  const hue = [...appId].reduce((total, character) => total + character.charCodeAt(0), 0) % 360;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-<rect width="64" height="64" rx="14" fill="hsl(${hue} 45% 26%)"/>
-<text x="32" y="43" font-family="Helvetica, Arial, sans-serif" font-size="32" font-weight="600"
- fill="#ffffff" text-anchor="middle">${letter}</text></svg>`;
-  return new Response(svg, { headers: { "Content-Type": "image/svg+xml" } });
+/**
+ * Real brand marks, from Simple Icons and Wikimedia Commons, so the mock looks
+ * like a screen with apps rather than a wall of letters.
+ */
+async function icon(appId: string): Promise<Response> {
+  const logo = SCREENS.flatMap((screen) => screen.apps).find(([id]) => id === appId)?.[2];
+  const file = logo ? Bun.file(`${import.meta.dir}/logos/${logo}.svg`) : undefined;
+  if (!file || !(await file.exists())) return new Response("no icon", { status: 404 });
+  return new Response(file, { headers: { "Content-Type": "image/svg+xml" } });
 }
 
 for (const screen of SCREENS) {
