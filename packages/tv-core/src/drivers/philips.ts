@@ -41,7 +41,7 @@ const PHILIPS_KEYS: Partial<Record<Key, string>> = {
 
 export class PhilipsDriver implements Driver {
   readonly kind = "philips" as const;
-  readonly capabilities: Capability[] = ["navigation", "media", "volume", "power", "text"];
+  readonly capabilities: Capability[] = ["navigation", "media", "volume", "volume_level", "power", "text"];
   readonly keys = keySet(NAVIGATION_KEYS, MEDIA_KEYS, VOLUME_KEYS, CHANNEL_KEYS, SYSTEM_KEYS, DIGIT_KEYS);
 
   readonly name: string;

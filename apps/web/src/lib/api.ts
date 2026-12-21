@@ -54,6 +54,10 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ name }),
     }).then((result) => result.device),
+  refresh: (id: string) =>
+    call<{ device: Device }>(`/api/devices/${encodeURIComponent(id)}/refresh`, { method: "POST" }).then(
+      (result) => result.device,
+    ),
   key: (id: string, key: Key) => post(`/api/devices/${encodeURIComponent(id)}/key`, { key }),
   text: (id: string, text: string) => post(`/api/devices/${encodeURIComponent(id)}/text`, { text }),
   volume: (id: string, level: number) => post(`/api/devices/${encodeURIComponent(id)}/volume`, { level }),

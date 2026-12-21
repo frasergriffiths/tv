@@ -84,7 +84,7 @@ interface RpcResponse {
 
 export class SonyDriver implements Driver {
   readonly kind = "sony" as const;
-  readonly capabilities: Capability[] = ["navigation", "media", "volume", "power", "power_on", "apps"];
+  readonly capabilities: Capability[] = ["navigation", "media", "volume", "volume_level", "power", "power_on", "apps"];
   readonly keys = keySet(NAVIGATION_KEYS, MEDIA_KEYS, VOLUME_KEYS, CHANNEL_KEYS, SYSTEM_KEYS, DIGIT_KEYS);
 
   readonly name: string;

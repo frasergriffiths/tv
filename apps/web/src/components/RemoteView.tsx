@@ -5,6 +5,7 @@ import {
   ChevronUp,
   CircleAlert,
   FastForward,
+  Hash,
   Home,
   Info,
   Menu,
@@ -22,6 +23,7 @@ import { address, kindLabel } from "../lib/device";
 import { useRemote } from "../lib/useRemote";
 import { Dialpad } from "./Dialpad";
 import { Pad } from "./Pad";
+import { VolumeControl } from "./VolumeControl";
 import type { App, Device, Key } from "@tv/core";
 
 interface RemoteViewProps {
@@ -45,6 +47,16 @@ const SHORTCUTS: Record<string, Key> = {
 
 const ORDER: Key[] = ["channel_down", "menu", "info", "channel_up"];
 
+const DIALPAD_STORAGE_KEY = "tv:number-pad";
+
+function readDialpadPreference(): boolean {
+  try {
+    return window.localStorage.getItem(DIALPAD_STORAGE_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
 type AppsState =
   | { status: "idle" }
   | { status: "loading" }
@@ -53,9 +65,10 @@ type AppsState =
 
 export function RemoteView({ device }: RemoteViewProps) {
   const supported = useMemo(() => new Set<Key>(device.keys), [device.keys]);
-  const { status, sendKey, sendText, launch } = useRemote(device.id);
+  const { status, sendKey, sendText, setVolume, launch } = useRemote(device.id);
   const [draft, setDraft] = useState("");
   const [typing, setTyping] = useState(false);
+  const [showDialpad, setShowDialpad] = useState(readDialpadPreference);
   const [apps, setApps] = useState<AppsState>({ status: "idle" });
   const [renaming, setRenaming] = useState(false);
   const [nameDraft, setNameDraft] = useState(device.name);
@@ -82,6 +95,24 @@ export function RemoteView({ device }: RemoteViewProps) {
   const has = (key: Key) => supported.has(key);
   const publishesApps = device.capabilities.includes("apps");
   const canType = device.capabilities.includes("text");
+  const canSetVolume = device.capabilities.includes("volume_level");
+
+  useEffect(() => {
+    if (!canSetVolume) return;
+    void api.refresh(device.id).catch(() => {});
+  }, [canSetVolume, device.id]);
+
+  const toggleDialpad = () => {
+    setShowDialpad((current) => {
+      const next = !current;
+      try {
+        window.localStorage.setItem(DIALPAD_STORAGE_KEY, String(next));
+      } catch {
+        /* keep the choice for this page */
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (!publishesApps) return;
@@ -235,11 +266,25 @@ export function RemoteView({ device }: RemoteViewProps) {
             </div>
           ) : null}
 
-          <div className="remote-sides">
+          <div className="remote-sides" data-dialpad={showDialpad ? "true" : "false"}>
             <div className="pad-wrap">
               <Pad supported={supported} onKey={sendKey} />
             </div>
-            {digital ? <Dialpad supported={supported} onKey={sendKey} /> : null}
+            {digital ? (
+              <div className="dialpad-column">
+                {showDialpad ? <Dialpad id="remote-dialpad" supported={supported} onKey={sendKey} /> : null}
+                <button
+                  type="button"
+                  className="text-link dialpad-toggle"
+                  aria-expanded={showDialpad}
+                  aria-controls={showDialpad ? "remote-dialpad" : undefined}
+                  onClick={toggleDialpad}
+                >
+                  <Hash aria-hidden="true" size={16} strokeWidth={2} />
+                  {showDialpad ? "Hide number pad" : "Show number pad"}
+                </button>
+              </div>
+            ) : null}
           </div>
 
           {transport.length > 0 ? (
@@ -262,6 +307,8 @@ export function RemoteView({ device }: RemoteViewProps) {
               ))}
             </div>
           ) : null}
+
+          {canSetVolume ? <VolumeControl volume={device.volume} onCommit={setVolume} /> : null}
 
           {volume.length > 0 ? (
             <div className={`remote-grid span-${12 / volume.length}`} role="group" aria-label="Volume">

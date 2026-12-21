@@ -27,7 +27,7 @@ interface CastSession {
  */
 export class CastDriver implements Driver {
   readonly kind = "chromecast" as const;
-  readonly capabilities: Capability[] = ["volume", "media"];
+  readonly capabilities: Capability[] = ["volume", "volume_level", "media"];
   readonly keys = keySet(VOLUME_KEYS, MEDIA_KEYS);
 
   readonly name: string;

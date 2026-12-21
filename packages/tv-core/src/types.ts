@@ -43,6 +43,7 @@ export type Capability =
   | "navigation"
   | "media"
   | "volume"
+  | "volume_level"
   | "power"
   | "power_on"
   | "text"
@@ -64,6 +65,7 @@ export interface Device {
   controllable: boolean;
   capabilities: Capability[];
   keys: Key[];
+  volume?: VolumeState;
   discoveredBy: ("ssdp" | "mdns" | "manual")[];
   lastSeen: number;
   pairing?: boolean;

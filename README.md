@@ -28,9 +28,11 @@ browser ──▶ bridge ──▶ screen
 
 ![The remote](docs/remote.png)
 
-A direction pad, transport, volume and channel, and a number pad, on one grid.
-Screens that publish their apps get an app picker beside the remote, with each
-app's own logo served from the screen. Screens that accept typed text get a
+A direction pad, transport, volume and channel, and an optional number pad, on
+one grid. Screens that report their level get a volume slider alongside the
+volume keys, and the number pad stays hidden until you ask for it. Screens that
+publish their apps get an app picker beside the remote, with each app's own logo
+served from the screen. Screens that accept typed text get a
 quiet line that opens a field when you need it. Buttons are drawn from what the
 screen itself reports, so nothing appears that the screen cannot answer.
 
