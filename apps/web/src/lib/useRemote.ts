@@ -37,8 +37,10 @@ export function useRemote(deviceId: string) {
       try {
         await action();
         announce(`${label} sent`);
+        return true;
       } catch (problem) {
         fail(problem instanceof ApiError ? problem.message : `${label} did not reach the TV.`);
+        return false;
       }
     },
     [announce, fail],

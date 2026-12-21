@@ -669,6 +669,114 @@
   width: 100%;
 }
 
+.volume-control {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--fill-3);
+}
+
+.volume-control-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.volume-control-label {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--fg-60);
+}
+
+.volume-control-value {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  color: var(--fg-50);
+}
+
+.volume-control-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.volume-control-icon {
+  flex: none;
+  color: var(--fg-60);
+}
+
+.volume-slider {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.volume-slider:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.volume-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--color-crimson) var(--volume-fill, 0%), var(--fill-18) var(--volume-fill, 0%));
+}
+
+.volume-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-white);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  transition: transform 120ms ease-out;
+}
+
+.volume-slider:hover::-webkit-slider-thumb {
+  transform: scale(1.1);
+}
+
+.volume-slider:focus-visible {
+  border-radius: 999px;
+  outline: 2px solid var(--color-crimson);
+  outline-offset: 4px;
+}
+
+.volume-slider::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--color-crimson) var(--volume-fill, 0%), var(--fill-18) var(--volume-fill, 0%));
+}
+
+.volume-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-white);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+.dialpad-column {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+}
+
+.dialpad-toggle {
+  justify-self: start;
+}
+
 .dialpad {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

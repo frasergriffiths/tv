@@ -208,6 +208,7 @@ export class DeviceRegistry {
         host: candidate.host,
         port: candidate.port,
         power: existing?.device.power ?? "unknown",
+        volume: existing?.device.volume,
         controllable: Boolean(driver),
         capabilities: driver?.capabilities ?? [],
         keys: [...(driver?.keys ?? [])],
@@ -289,6 +290,7 @@ export class DeviceRegistry {
             new Promise<never>((_, reject) => setTimeout(() => reject(new Error("timeout")), 2500)),
           ]);
           if (status.power) entry.device.power = status.power;
+          if (status.volume) entry.device.volume = status.volume;
         } catch {
           entry.device.power = "standby";
         }
@@ -303,6 +305,7 @@ export class DeviceRegistry {
       try {
         const status = await entry.driver.status();
         if (status.power) entry.device.power = status.power;
+        if (status.volume) entry.device.volume = status.volume;
         const pairing = (entry.driver as { isPairing?: () => boolean }).isPairing;
         if (pairing) entry.device.pairing = pairing.call(entry.driver);
       } catch (error) {
@@ -337,8 +340,16 @@ export class DeviceRegistry {
 
   async setVolume(id: string, level: number): Promise<void> {
     const entry = this.get(id);
-    if (!entry.driver?.setVolume) throw new DeviceError("That screen does not report its volume.", "unsupported");
+    if (!entry.driver?.setVolume) throw new DeviceError("That screen cannot set its volume from here.", "unsupported");
     await entry.driver.setVolume(level);
+    const current = entry.device.volume;
+    const max = current?.max && current.max > 0 ? current.max : 100;
+    entry.device.volume = {
+      ...current,
+      max,
+      level: Math.min(max, Math.max(0, Math.round(level))),
+    };
+    this.emit();
     await this.afterCommand(id);
   }
 

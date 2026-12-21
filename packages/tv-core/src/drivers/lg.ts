@@ -77,7 +77,7 @@ interface Pending {
 
 export class LgDriver implements Driver {
   readonly kind = "lg" as const;
-  readonly capabilities: Capability[] = ["navigation", "media", "volume", "power", "text", "apps"];
+  readonly capabilities: Capability[] = ["navigation", "media", "volume", "volume_level", "power", "text", "apps"];
   readonly keys = keySet(NAVIGATION_KEYS, MEDIA_KEYS, VOLUME_KEYS, CHANNEL_KEYS, SYSTEM_KEYS, DIGIT_KEYS);
 
   readonly name: string;
