@@ -42,7 +42,7 @@ The arrow keys, Enter and Backspace drive the pad when the page has focus.
 
 | Screen | How it is found | Keys | Text | Apps | Notes |
 | --- | --- | --- | --- | --- | --- |
-| Sky Q, Sky Glass, Sky Stream | SSDP (`BSKYB`) | Yes | No | No | Keys go over the box's remote port, 49160 |
+| Sky Q, Sky+ HD | SSDP (`BSKYB`) | Yes | No | No | Full network key set on port 49160. Volume and mute stay with the TV remote |
 | Roku, Roku TV | SSDP (`roku:ecp`) | Yes | Yes | Yes | External control on port 8060 |
 | Samsung Tizen | SSDP, mDNS | Yes | Yes | No | The screen asks you to allow the remote once, then remembers you |
 | LG webOS | SSDP, mDNS | Yes | Yes | Yes | The screen asks once, then remembers you |
@@ -142,6 +142,10 @@ that only answers volume can implement only that.
 
 ## What it does not do
 
+- Sky Q does not accept volume or mute commands over the network. Those buttons
+  on the Sky remote talk to the TV directly, so they are not on the Sky page.
+- Sky Glass and Sky Stream use a different encrypted remote protocol and are not
+  driven over port 49160.
 - No screen is woken from deep standby except where the set allows it (Sony over
   Wake-on-LAN, and only when its remote start setting is on).
 - Cast screens cannot be switched on or off, because the Cast protocol has no

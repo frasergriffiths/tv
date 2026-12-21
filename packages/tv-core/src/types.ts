@@ -35,6 +35,17 @@ export type Key =
   | "stop"
   | "rewind"
   | "fast_forward"
+  | "record"
+  | "search"
+  | "help"
+  | "text"
+  | "sky"
+  | "box_office"
+  | "interactive"
+  | "red"
+  | "green"
+  | "yellow"
+  | "blue"
   | "power"
   | "input"
   | `digit${Digit}`;
@@ -150,6 +161,17 @@ export const KEY_LABELS: Record<Key, string> = {
   stop: "Stop",
   rewind: "Rewind",
   fast_forward: "Fast forward",
+  record: "Record",
+  search: "Search",
+  help: "Help",
+  text: "Text",
+  sky: "Sky",
+  box_office: "Box office",
+  interactive: "Interactive",
+  red: "Red",
+  green: "Green",
+  yellow: "Yellow",
+  blue: "Blue",
   power: "Power",
   input: "Input",
   digit0: "0",

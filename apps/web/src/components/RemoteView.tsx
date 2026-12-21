@@ -3,17 +3,24 @@ import {
   ArrowLeft,
   ChevronDown,
   ChevronUp,
+  Circle,
   CircleAlert,
+  CircleHelp,
   FastForward,
   Hash,
   Home,
   Info,
   Menu,
+  MousePointerClick,
   Pencil,
   Play,
   Power,
   Rewind,
+  Search,
   Square,
+  Ticket,
+  Tv,
+  Type,
   Volume1,
   Volume2,
   VolumeX,
@@ -163,12 +170,29 @@ export function RemoteView({ device }: RemoteViewProps) {
     { key: "play_pause" as Key, label: "Play or pause", Icon: Play },
     { key: "fast_forward" as Key, label: "Fast forward", Icon: FastForward },
     { key: "stop" as Key, label: "Stop", Icon: Square },
+    { key: "record" as Key, label: "Record", Icon: Circle },
   ].filter((entry) => has(entry.key));
 
   const volume = [
     { key: "volume_down" as Key, label: "Quieter", Icon: Volume1 },
     { key: "mute" as Key, label: "Mute", Icon: VolumeX },
     { key: "volume_up" as Key, label: "Louder", Icon: Volume2 },
+  ].filter((entry) => has(entry.key));
+
+  const extras = [
+    { key: "search" as Key, label: "Search", Icon: Search },
+    { key: "help" as Key, label: "Help", Icon: CircleHelp },
+    { key: "text" as Key, label: "Text", Icon: Type },
+    { key: "sky" as Key, label: "Sky", Icon: Tv },
+    { key: "box_office" as Key, label: "Box office", Icon: Ticket },
+    { key: "interactive" as Key, label: "Interactive", Icon: MousePointerClick },
+  ].filter((entry) => has(entry.key));
+
+  const colors = [
+    { key: "red" as Key, label: "Red" },
+    { key: "green" as Key, label: "Green" },
+    { key: "yellow" as Key, label: "Yellow" },
+    { key: "blue" as Key, label: "Blue" },
   ].filter((entry) => has(entry.key));
 
   const channelRow = [
@@ -288,7 +312,12 @@ export function RemoteView({ device }: RemoteViewProps) {
           </div>
 
           {transport.length > 0 ? (
-            <div className="transport" role="group" aria-label="Playback">
+            <div
+              className="transport"
+              style={{ gridTemplateColumns: `repeat(${transport.length}, minmax(0, 1fr))` }}
+              role="group"
+              aria-label="Playback"
+            >
               {transport.map(({ key, label, Icon }) => (
                 <button
                   type="button"
@@ -300,6 +329,8 @@ export function RemoteView({ device }: RemoteViewProps) {
                 >
                   {key === "stop" ? (
                     <Square aria-hidden="true" size={18} fill="currentColor" strokeWidth={0} />
+                  ) : key === "record" ? (
+                    <Circle aria-hidden="true" size={17} fill="currentColor" strokeWidth={0} />
                   ) : (
                     <Icon aria-hidden="true" strokeWidth={2} />
                   )}
@@ -328,6 +359,33 @@ export function RemoteView({ device }: RemoteViewProps) {
                   <Icon aria-hidden="true" size={16} strokeWidth={2} />
                   {label}
                 </button>
+              ))}
+            </div>
+          ) : null}
+
+          {extras.length > 0 ? (
+            <div className="remote-extras" role="group" aria-label="More remote keys">
+              {extras.map(({ key, label, Icon }) => (
+                <button type="button" key={key} className="btn btn-extra" onClick={() => sendKey(key)}>
+                  <Icon aria-hidden="true" size={16} strokeWidth={2} />
+                  {label}
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          {colors.length > 0 ? (
+            <div className="color-row" role="group" aria-label="Colour buttons">
+              {colors.map(({ key, label }) => (
+                <button
+                  type="button"
+                  key={key}
+                  className="color-key"
+                  data-color={key}
+                  aria-label={label}
+                  title={label}
+                  onClick={() => sendKey(key)}
+                />
               ))}
             </div>
           ) : null}
